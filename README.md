@@ -1,5 +1,7 @@
 # 💼 MistyJobsGoWhere
 
+🌐 **Live Cloud Run App:** [https://misty-jobs-go-where-879685998848.asia-southeast1.run.app](https://misty-jobs-go-where-879685998848.asia-southeast1.run.app)
+
 > **Built from scratch at the Google · Google DeepMind · 65 Labs Hackathon** using **Gemini 4**, the **Google Gemini API**, and **Google Cloud Run**.
 
 **MistyJobsGoWhere** is an AI-assisted daily job monitor and application CRM built for **mid-career switchers in Singapore** targeting specific roles across public sector agencies (**Careers@Gov**) and selected recruitment agencies on **MyCareersFuture** (verified by ACRA UEN).

@@ -213,7 +213,7 @@ def _call_gemini_role_fit(job: dict[str, Any], api_key: str) -> tuple[str, str]:
     ).encode("utf-8")
 
     last_err = "Gemini request failed."
-    for model_name in ("gemini-2.5-flash", "gemini-2.0-flash"):
+    for model_name in ("gemini-3.8-flash",):
         url = (
             f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent?key="
             + urllib.parse.quote(api_key)
