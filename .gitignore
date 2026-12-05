@@ -1,0 +1,22 @@
+# Private database & runtime logs — NEVER commit to public repo
+data/
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.log
+
+# Environment & credentials
+.env
+.env.*
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+
+# OS files
+.DS_Store
+Thumbs.db

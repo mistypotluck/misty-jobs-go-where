@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MistyJobsGoWhere — Daily Monitor &amp; Application Tracker</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23e11d48'/%3E%3Cpath d='M12 9V7.5A1.5 1.5 0 0 1 13.5 6h5A1.5 1.5 0 0 1 20 7.5V9h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2h4zm2 0h4V8h-4v1zm-6 7v7h16v-7h-5v1.5a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1V16H8zm7 0v1h2v-1h-2z' fill='%23fff'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="7" width="20" height="14" rx="2.5" ry="2.5"></rect>
+            <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"></path>
+            <path d="M2 12.5h20"></path>
+            <rect x="10" y="11" width="4" height="3" rx="0.8" fill="currentColor"></rect>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">MistyJobsGoWhere</div>
+          <div class="brand-sub">Careers@Gov &middot; MyCareersFuture</div>
+        </div>
+      </div>
+
+      <nav class="nav-list">
+        <button class="nav-btn active" data-tab="feed">
+          <span class="nav-icon">&#x1F4E1;</span>
+          <span class="nav-label">Daily Job Monitor</span>
+          <span id="badge-unread" class="nav-badge hidden">0</span>
+        </button>
+        <button class="nav-btn" data-tab="applications">
+          <span class="nav-icon">&#x1F4CB;</span>
+          <span class="nav-label">Application Tracker</span>
+          <span id="badge-apps" class="nav-badge neutral">0</span>
+        </button>
+        <button class="nav-btn" data-tab="rules">
+          <span class="nav-icon">&#x1F3AF;</span>
+          <span class="nav-label">Roles &amp; Agencies</span>
+        </button>
+        <button class="nav-btn" data-tab="alerts">
+          <span class="nav-icon">&#x2708;&#xFE0F;</span>
+          <span class="nav-label">Telegram &amp; Access</span>
+        </button>
+      </nav>
+
+      <!-- Access Mode Switcher Card -->
+      <div class="sidebar-mode-card" id="sidebar-mode-box">
+        <div class="mode-header">
+          <span class="scan-status-label">Access Mode</span>
+          <span id="mode-pill" class="mode-pill visitor">Visitor Mode</span>
+        </div>
+        <div id="mode-desc" class="mode-desc">Read-only portfolio showcase</div>
+        <div id="mode-actions" class="mode-btn-row">
+          <button id="btn-unlock-owner" class="btn btn-primary btn-sm btn-full">Unlock Owner Mode</button>
+        </div>
+      </div>
+
+      <div class="sidebar-scan-card">
+        <div class="scan-status-label">Last Portal Scan</div>
+        <div id="last-scan-text" class="scan-status-time">Not scanned yet</div>
+        <button id="btn-scan-now" class="btn btn-primary btn-full owner-only">
+          <span id="scan-btn-icon">&#x21BB;</span>
+          <span id="scan-btn-label">Scan Portals Now</span>
+        </button>
+        <div class="visitor-only scan-visitor-note">Automated daily cloud/PC scan enabled</div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-area">
+      <div id="toast-container" class="toast-container"></div>
+
+      <!-- Portfolio Visitor Mode Top Banner -->
+      <div id="visitor-banner" class="visitor-banner hidden">
+        <div class="visitor-banner-text">
+          <strong>Portfolio Visitor Mode (Read-Only Showcase)</strong> &mdash;
+          Live job matches from Careers@Gov &amp; MyCareersFuture are active below; private applications and alert tokens are replaced with sample showcase data.
+        </div>
+        <div class="visitor-banner-actions">
+          <button id="btn-banner-exit-preview" class="btn btn-primary btn-sm hidden">Back to Owner Mode</button>
+          <button id="btn-banner-unlock" class="btn btn-secondary btn-sm">Owner Sign In</button>
+        </div>
+      </div>
+
+      <!-- TAB 1: DAILY JOB MONITOR -->
+      <section id="tab-feed" class="tab-panel active">
+        <header class="page-header">
+          <div>
+            <h1>Daily Job Monitor</h1>
+            <p class="subtitle">Matching roles from <strong>Careers@Gov</strong> and selected <strong>MyCareersFuture</strong> recruitment agencies.</p>
+          </div>
+          <div class="header-actions">
+            <button id="btn-refresh-feed" class="btn btn-ghost" title="Reload latest results from database">&#x21BB; Refresh List</button>
+            <button id="btn-mark-all-read" class="btn btn-ghost owner-only">Mark All Read</button>
+            <button class="btn btn-secondary" data-goto-tab="rules">View Keywords &amp; Agencies</button>
+          </div>
+        </header>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">New / Unread Matches</div>
+            <div id="kpi-unread" class="kpi-value accent">0</div>
+            <div class="kpi-foot">Active rule matches</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Careers@Gov Matches</div>
+            <div id="kpi-cgov" class="kpi-value">0</div>
+            <div class="kpi-foot">Selected public agencies</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">MCF Agency Matches</div>
+            <div id="kpi-mcf" class="kpi-value">0</div>
+            <div id="kpi-agencies-foot" class="kpi-foot">1 tracked agency</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Total Active Matches</div>
+            <div id="kpi-total-matches" class="kpi-value">0</div>
+            <div id="kpi-keywords-foot" class="kpi-foot">Across active keywords</div>
+          </div>
+        </div>
+
+        <div class="filter-bar">
+          <div class="segmented" id="feed-source-group">
+            <button class="seg-btn active" data-source="all">All Sources</button>
+            <button class="seg-btn" data-source="careers_gov">&#x1F3DB; Careers@Gov</button>
+            <button class="seg-btn" data-source="mcf">&#x1F3E2; MCF Agencies</button>
+          </div>
+
+          <div class="segmented" id="feed-filter-group">
+            <button class="seg-btn active" data-filter="active">Active</button>
+            <button class="seg-btn" data-filter="new">Unread</button>
+            <button class="seg-btn owner-only" data-filter="untracked">Untracked</button>
+            <button class="seg-btn owner-only" data-filter="dismissed">Dismissed</button>
+          </div>
+
+          <div class="search-wrap">
+            <input type="search" id="feed-search" placeholder="Filter by title, ministry, agency, skill..." />
+          </div>
+        </div>
+
+        <div id="jobs-list" class="jobs-list"></div>
+      </section>
+
+      <!-- TAB 2: APPLICATION TRACKER -->
+      <section id="tab-applications" class="tab-panel">
+        <header class="page-header">
+          <div>
+            <h1>Job Application Tracker <span id="demo-tag" class="badge badge-new hidden">Sample Portfolio Data</span></h1>
+            <p class="subtitle">Track direct applications and recruitment agency submissions, end-clients, recruiters, and follow-ups.</p>
+          </div>
+          <div class="header-actions owner-only">
+            <a href="/api/applications/export.csv" class="btn btn-ghost">Export CSV</a>
+            <button id="btn-new-app" class="btn btn-primary">+ Add Application</button>
+          </div>
+        </header>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">Total Tracked</div>
+            <div id="app-kpi-total" class="kpi-value">0</div>
+            <div class="kpi-foot">Including saved leads</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Active Pipeline</div>
+            <div id="app-kpi-active" class="kpi-value accent">0</div>
+            <div class="kpi-foot">Applied &rarr; Offer</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Interviews &amp; Assessments</div>
+            <div id="app-kpi-interviews" class="kpi-value success">0</div>
+            <div class="kpi-foot">Active late-stage</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Offers</div>
+            <div id="app-kpi-offers" class="kpi-value">0</div>
+            <div class="kpi-foot">Received offers</div>
+          </div>
+        </div>
+
+        <!-- Upcoming Follow-ups Banner -->
+        <div id="upcoming-banner" class="upcoming-box hidden">
+          <div class="upcoming-title">&#x23F0; Upcoming Follow-ups &amp; Interviews</div>
+          <div id="upcoming-list" class="upcoming-items"></div>
+        </div>
+
+        <div class="filter-bar">
+          <div class="segmented" id="app-view-toggle">
+            <button class="seg-btn active" data-view="board">Kanban Board</button>
+            <button class="seg-btn" data-view="table">Table View</button>
+          </div>
+          <div class="search-wrap">
+            <input type="search" id="app-search" placeholder="Search role, agency, end-client, recruiter..." />
+          </div>
+        </div>
+
+        <div id="apps-board-view" class="kanban-board"></div>
+        <div id="apps-table-view" class="table-card hidden"></div>
+      </section>
+
+      <!-- TAB 3: ROLES & AGENCIES -->
+      <section id="tab-rules" class="tab-panel">
+        <header class="page-header">
+          <div>
+            <h1>Target Roles, Keywords &amp; Agencies</h1>
+            <p class="subtitle">Configured rules that power daily matching across Careers@Gov and MyCareersFuture.</p>
+          </div>
+          <div class="header-actions owner-only">
+            <button id="btn-rescan-after-rules" class="btn btn-primary">&#x21BB; Save &amp; Scan Now</button>
+          </div>
+        </header>
+
+        <div class="two-col-grid">
+          <!-- Left: Target Roles & Keywords -->
+          <div class="panel-card">
+            <h2>1. Target Roles &amp; Include Keywords</h2>
+            <p class="card-desc">A job matches if at least one enabled keyword appears in its title, department, or summary.</p>
+
+            <form id="form-add-include" class="inline-form owner-only">
+              <input type="text" id="input-include-kw" placeholder="e.g. Digital Transformation, Product Manager..." />
+              <select id="select-include-scope">
+                <option value="both">Both Websites</option>
+                <option value="careers_gov">Careers@Gov only</option>
+                <option value="mcf">MCF Agencies only</option>
+              </select>
+              <button type="submit" class="btn btn-primary">Add</button>
+            </form>
+            <div id="list-include-kw" class="chip-list"></div>
+
+            <hr class="divider" />
+
+            <h3>Exclude Title Keywords</h3>
+            <p class="card-desc">Skip roles whose job title contains any of these words.</p>
+            <form id="form-add-exclude" class="inline-form owner-only">
+              <input type="text" id="input-exclude-kw" placeholder="e.g. Intern, Engineer, Technical..." />
+              <button type="submit" class="btn btn-secondary">Exclude</button>
+            </form>
+            <div id="list-exclude-kw" class="chip-list"></div>
+
+            <hr class="divider" />
+
+            <h3>Minimum Salary &amp; Portal Toggles</h3>
+            <div class="settings-row-compact">
+              <label class="toggle-row">
+                <input type="checkbox" id="chk-cgov-enabled" checked />
+                <span>Monitor <strong>Careers@Gov</strong> (<code>jobs.careers.gov.sg</code>)</span>
+              </label>
+              <label class="toggle-row">
+                <input type="checkbox" id="chk-mcf-enabled" checked />
+                <span>Monitor <strong>MyCareersFuture</strong> selected agencies</span>
+              </label>
+              <div class="field-inline">
+                <label for="input-min-salary">Minimum Monthly Salary Floor (SGD, 0 = any):</label>
+                <input type="number" id="input-min-salary" min="0" step="500" value="0" style="width:130px" />
+                <button id="btn-save-filter-prefs" class="btn btn-secondary btn-sm owner-only">Save Filter Prefs</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Selected Recruitment Agencies (MCF) + Optional C@G Ministry Filter -->
+          <div class="panel-card">
+            <h2>2. Selected Recruitment Agencies (MyCareersFuture)</h2>
+            <p class="card-desc">Paste any MyCareersFuture company URL (e.g. <code>.../scientec-consulting-200409964K</code>), ACRA UEN, or agency name.</p>
+
+            <form id="form-add-agency" class="inline-form owner-only">
+              <input type="text" id="input-agency" placeholder="Paste MCF company URL, UEN (e.g. 200409964K), or agency name..." />
+              <button type="submit" id="btn-add-agency" class="btn btn-primary">+ Add Agency</button>
+            </form>
+
+            <div class="preset-box owner-only">
+              <span class="preset-label">Quick-add popular SG agencies:</span>
+              <button type="button" class="preset-pill" data-agency="PERSOLKELLY SINGAPORE">PersolKelly</button>
+              <button type="button" class="preset-pill" data-agency="RECRUIT EXPRESS">Recruit Express</button>
+              <button type="button" class="preset-pill" data-agency="PEOPLE PROFILERS">People Profilers</button>
+              <button type="button" class="preset-pill" data-agency="ADECCO PERSONNEL">Adecco</button>
+              <button type="button" class="preset-pill" data-agency="RANDSTAD">Randstad</button>
+              <button type="button" class="preset-pill" data-agency="BGC GROUP">BGC Group</button>
+            </div>
+
+            <div id="agencies-list" class="agency-list"></div>
+
+            <hr class="divider" />
+
+            <h3>Careers@Gov Selected Ministries / Stat Boards</h3>
+            <p class="card-desc">Leave empty to monitor <strong>all</strong> Singapore public agencies, or list specific agencies to restrict Careers@Gov results.</p>
+            <form id="form-add-cgov-agency" class="inline-form owner-only">
+              <input type="text" id="input-cgov-agency" placeholder="e.g. Government Technology Agency, IMDA, LTA..." />
+              <button type="submit" class="btn btn-secondary">Add Ministry</button>
+            </form>
+            <div id="list-cgov-agency" class="chip-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: TELEGRAM & ACCESS -->
+      <section id="tab-alerts" class="tab-panel">
+        <header class="page-header">
+          <div>
+            <h1>Telegram Alerts, Schedule &amp; Owner Security</h1>
+            <p class="subtitle">Daily Telegram notifications, automation history, and Owner Mode passcode settings.</p>
+          </div>
+        </header>
+
+        <div class="two-col-grid">
+          <div class="panel-card">
+            <h2>Telegram Bot Configuration</h2>
+            <p class="card-desc visitor-only">Credentials are hidden in Portfolio Visitor Mode. Unlock Owner Mode to configure Telegram alerts.</p>
+
+            <div class="owner-only">
+              <ol class="setup-steps">
+                <li>In Telegram, message <strong>@BotFather</strong> &rarr; send <code>/newbot</code> &rarr; copy the <strong>Bot Token</strong>.</li>
+                <li>Open your new bot and click <strong>Start</strong>. Then message <strong>@userinfobot</strong> to get your numeric <strong>Chat ID</strong>.</li>
+                <li>Paste both below, click <strong>Send Test Message</strong>, then <strong>Save Telegram Settings</strong>.</li>
+              </ol>
+
+              <form id="form-telegram" class="stack-form">
+                <label class="toggle-row">
+                  <input type="checkbox" id="chk-tg-enabled" />
+                  <span><strong>Enable Telegram Daily Job Alerts</strong></span>
+                </label>
+
+                <div class="form-field">
+                  <label for="input-tg-token">Telegram Bot Token</label>
+                  <input type="password" id="input-tg-token" placeholder="123456789:ABCdefGHIjklMNOpqrsTUVwxyz" autocomplete="off" />
+                </div>
+
+                <div class="form-field">
+                  <label for="input-tg-chat">Telegram Chat ID</label>
+                  <input type="text" id="input-tg-chat" placeholder="e.g. 987654321" />
+                </div>
+
+                <div class="btn-row">
+                  <button type="button" id="btn-test-tg" class="btn btn-secondary">Send Test Message</button>
+                  <button type="submit" class="btn btn-primary">Save Telegram Settings</button>
+                </div>
+              </form>
+
+              <hr class="divider" />
+
+              <h3>Gemini AI Role-Fit Key (Optional Local Setup)</h3>
+              <p class="card-desc">Powers the <strong>&#x2728; Gemini Fit</strong> button on job cards. On Cloud Run, set <code>GEMINI_API_KEY</code> as an environment variable.</p>
+              <form id="form-gemini-key" class="inline-form">
+                <input type="password" id="input-gemini-key" placeholder="Paste Google AI Studio GEMINI_API_KEY..." autocomplete="off" />
+                <button type="submit" class="btn btn-primary">Save Key</button>
+              </form>
+
+              <hr class="divider" />
+
+              <h3>Owner Mode Passcode</h3>
+              <p class="card-desc">Change the passcode used to unlock Owner Mode (unless overridden by Cloud Run's <code>OWNER_PASSCODE</code> env var).</p>
+              <form id="form-passcode" class="inline-form">
+                <input type="password" id="input-new-passcode" placeholder="New owner passcode (min 4 chars)" minlength="4" required />
+                <button type="submit" class="btn btn-secondary">Update Passcode</button>
+              </form>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <h2>Daily Automation &amp; Scan History</h2>
+            <p class="card-desc">Runs automatically via Google Cloud Scheduler (in cloud) or Windows Task Scheduler (locally).</p>
+
+            <div class="code-box owner-only">
+              <div class="code-box-title">Local Windows Task Scheduler Setup (PowerShell):</div>
+              <pre id="ps-schedule-cmd">powershell -ExecutionPolicy Bypass -File ".\register_daily_task.ps1" -RunTime "08:30"</pre>
+            </div>
+
+            <h3>Recent Monitor Scan History</h3>
+            <div id="runs-history" class="runs-list"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- GEMINI ROLE FIT MODAL -->
+  <div id="gemini-modal-backdrop" class="center-modal-backdrop hidden">
+    <div class="center-modal" style="width:560px">
+      <div class="modal-header">
+        <h2>&#x2728; Gemini Mid-Career Fit Coach</h2>
+        <button id="btn-close-gemini-modal" class="icon-close" title="Close">&times;</button>
+      </div>
+      <div id="gemini-job-subtitle" class="card-desc" style="font-weight:600;color:var(--text)"></div>
+      <div id="gemini-result-box" class="gemini-box">Analyzing role with Google Gemini...</div>
+      <div class="modal-footer" style="margin-top:14px">
+        <span id="gemini-model-tag" style="font-size:11.5px;color:var(--text-light)">Powered by Google Gemini API</span>
+        <button type="button" id="btn-done-gemini-modal" class="btn btn-primary btn-sm">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- OWNER PASSCODE LOGIN MODAL -->
+  <div id="owner-modal-backdrop" class="center-modal-backdrop hidden">
+    <div class="center-modal">
+      <div class="modal-header">
+        <h2>Unlock Owner Mode</h2>
+        <button id="btn-close-owner-modal" class="icon-close" title="Close">&times;</button>
+      </div>
+      <p class="card-desc">Enter your owner passcode to unlock private job applications, rule editing, manual scans, and Telegram settings.</p>
+      <form id="form-owner-login" class="stack-form">
+        <div class="form-field">
+          <label for="input-owner-passcode">Owner Passcode</label>
+          <input type="password" id="input-owner-passcode" placeholder="Enter passcode..." required autocomplete="current-password" />
+        </div>
+        <div class="modal-footer-right">
+          <button type="button" id="btn-cancel-owner-modal" class="btn btn-ghost">Stay in Visitor Mode</button>
+          <button type="submit" class="btn btn-primary">Unlock Owner Mode</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- APPLICATION MODAL / DRAWER -->
+  <div id="app-modal-backdrop" class="modal-backdrop hidden">
+    <div class="modal-drawer">
+      <div class="modal-header">
+        <h2 id="modal-app-title">New Job Application</h2>
+        <button id="btn-close-modal" class="icon-close" title="Close">&times;</button>
+      </div>
+
+      <form id="form-application" class="modal-body stack-form">
+        <input type="hidden" id="app-id" />
+
+        <div class="form-grid-2">
+          <div class="form-field">
+            <label for="app-job-title">Role / Job Title *</label>
+            <input type="text" id="app-job-title" required placeholder="e.g. Programme Manager (MedTech)" />
+          </div>
+          <div class="form-field">
+            <label for="app-status">Stage / Status</label>
+            <select id="app-status">
+              <option value="Saved">Saved</option>
+              <option value="Applied">Applied</option>
+              <option value="Recruiter Screen">Recruiter Screen</option>
+              <option value="Interviewing">Interviewing</option>
+              <option value="Assessment">Assessment</option>
+              <option value="Offer">Offer</option>
+              <option value="Rejected">Rejected</option>
+              <option value="Withdrawn">Withdrawn</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-field">
+            <label for="app-company">Company / Recruitment Agency *</label>
+            <input type="text" id="app-company" required placeholder="e.g. ScienTec Consulting / GovTech" />
+          </div>
+          <div class="form-field">
+            <label for="app-end-client">End Hiring Client / Dept (if via agency)</label>
+            <input type="text" id="app-end-client" placeholder="e.g. Public Healthcare Cluster / Stat Board" />
+          </div>
+        </div>
+
+        <div class="form-grid-3">
+          <div class="form-field">
+            <label for="app-source">Source Portal</label>
+            <select id="app-source">
+              <option value="MyCareersFuture">MyCareersFuture</option>
+              <option value="Careers@Gov">Careers@Gov</option>
+              <option value="Agency Direct">Agency Direct</option>
+              <option value="LinkedIn / Referral">LinkedIn / Referral</option>
+              <option value="Direct / Other">Direct / Other</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="app-priority">Priority</label>
+            <select id="app-priority">
+              <option value="High">High</option>
+              <option value="Medium" selected>Medium</option>
+              <option value="Low">Low</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="app-salary">Salary Range / Ask</label>
+            <input type="text" id="app-salary" placeholder="e.g. S$5,500 – S$7,000" />
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-field">
+            <label for="app-recruiter-name">Recruiter / HR Contact Name</label>
+            <input type="text" id="app-recruiter-name" placeholder="e.g. Sarah Tan (ScienTec)" />
+          </div>
+          <div class="form-field">
+            <label for="app-recruiter-contact">Recruiter Email / WhatsApp / Phone</label>
+            <input type="text" id="app-recruiter-contact" placeholder="e.g. +65 9123 4567 / sarah@..." />
+          </div>
+        </div>
+
+        <div class="form-grid-3">
+          <div class="form-field">
+            <label for="app-applied-date">Applied Date</label>
+            <input type="date" id="app-applied-date" />
+          </div>
+          <div class="form-field">
+            <label for="app-next-date">Next Follow-up / Interview Date</label>
+            <input type="date" id="app-next-date" />
+          </div>
+          <div class="form-field">
+            <label for="app-resume">CV / Resume Version</label>
+            <input type="text" id="app-resume" placeholder="e.g. Ops-Pivot-v2.pdf" />
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label for="app-next-note">Next Action / Reminder Note</label>
+          <input type="text" id="app-next-note" placeholder="e.g. Follow up with ScienTec consultant if no update by Friday" />
+        </div>
+
+        <div class="form-field">
+          <label for="app-url">Job Posting URL</label>
+          <input type="url" id="app-url" placeholder="https://..." />
+        </div>
+
+        <div class="form-field">
+          <label for="app-notes">Role Fit, Transferable Skills &amp; Interview Notes</label>
+          <textarea id="app-notes" rows="4" placeholder="Key mid-career transferable highlights, interview questions, package details..."></textarea>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" id="btn-delete-app" class="btn btn-danger owner-only hidden">Delete</button>
+          <div class="modal-footer-right">
+            <button type="button" id="btn-cancel-modal" class="btn btn-ghost">Close</button>
+            <button type="submit" id="btn-save-app" class="btn btn-primary owner-only">Save Application</button>
+          </div>
+        </div>
+      </form>
+
+      <!-- Activity Log inside Edit Drawer -->
+      <div id="app-timeline-section" class="timeline-section hidden">
+        <h3>Activity &amp; Interview Log</h3>
+        <form id="form-add-event" class="inline-form owner-only">
+          <input type="text" id="input-event-note" placeholder="Log call with recruiter, interview round, feedback..." required />
+          <button type="submit" class="btn btn-secondary btn-sm">Add Log</button>
+        </form>
+        <div id="app-events-list" class="events-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
